@@ -1,0 +1,26 @@
+[project]
+name = "python-project"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Priya Lodha", email = "priya_lodha@bluerose-tech.com" }
+]
+requires-python = ">=3.14.3"
+dependencies = [
+    "pandas==2.3.3",
+    "pillow==12.1.1",
+    "pymupdf==1.27.2.2",
+    "python-dotenv==1.2.2",
+    "streamlit===1.55.0",
+]
+
+[project.scripts]
+python-project = "python_project:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package=false

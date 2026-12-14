@@ -1,1 +1,14 @@
 cd Python_Project
+uv init --python 3.14.3
+uv sync --python 3.14.3 --no-install-project
+source .venv/bin/activate
+
+uv add "streamlit===1.55.0"
+
+uv add "pandas==2.3.3"
+
+uv add --no-cache "PyMuPDF==1.27.2.2"
+
+uv add "pillow==12.1.1"
+
+uv add "python-dotenv==1.2.2"
