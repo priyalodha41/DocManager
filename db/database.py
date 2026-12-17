@@ -27,5 +27,23 @@ def init_db():
     """
     )
 
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS app_visits (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            event_type TEXT,
+            timestamp TEXT
+        )
+
+    """)
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS page_visits (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        document_id INTEGER,
+        page_number INTEGER,
+        timestamp TEXT
+    )
+    """)
+
     conn.commit()
     conn.close()
