@@ -28,6 +28,17 @@ def get_connection():
     try:
 
         os.makedirs(DATA_DIR, exist_ok=True)
+        print("DATA_DIR:", DATA_DIR)
+        print("DB_PATH:", DB_PATH)
+        print("Directory exists:", os.path.exists(DATA_DIR))
+        print("Directory writable:", os.access(DATA_DIR, os.W_OK))
+
+        test_file = os.path.join(DATA_DIR, "test.txt")
+
+        with open(test_file, "w") as f:
+            f.write("Database directory test successful")
+
+        print("File write test: SUCCESS")
 
         conn = sqlite3.connect(
             DB_PATH,
