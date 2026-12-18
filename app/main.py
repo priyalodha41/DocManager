@@ -4,6 +4,14 @@ import os
 import sys
 from dotenv import load_dotenv
 
+st.set_page_config(
+    page_title="DocManager",
+    page_icon="🗂️",
+    layout="wide"
+
+
+)
+
 # os.path.dirname(__file__) # app
 # os.path.join(os.path.dirname(__file__), "..") # parent dir -> DocManager
 # base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -35,7 +43,10 @@ if "reader_mode" not in st.session_state:
 
 if "show_reset" not in st.session_state:
     st.session_state.show_reset = False
+    
 
+
+    
 analytics = AnalyticsService()
 service = DocumentService()
 
@@ -61,13 +72,18 @@ if st.session_state.show_reset :
             import shutil
 
             # Delete DB
-            db_file_dir = os.path.join("data", "documents.db")
+
+
+            db_file_dir = os.path.join(BASE_DIR, "data", "documents.db")
             if os.path.exists(db_file_dir):
                 os.remove(db_file_dir)
 
             # Delete storage
-            pdf_dir = os.path.join("storage", "pdfs")
-            thumbnail_dir = os.path.join("storage", "thumbnails")
+            pdf_dir = os.path.join(BASE_DIR, "storage", "pdfs")
+
+
+
+            thumbnail_dir = os.path.join(BASE_DIR, "storage", "thumbnails")
 
             shutil.rmtree(pdf_dir, ignore_errors=True)
             shutil.rmtree(thumbnail_dir, ignore_errors=True)
@@ -127,32 +143,43 @@ with tabs[1]:
 
     results = st.session_state.search_result
 
-    if results and not st.session_state.reader_mode:
-        st.subheader(f"Results: {len(results)} documents")
-        container = st.container(height=500)
+    if not st.session_state.reader_mode:
+        if results:
+            st.subheader(f"Results: {len(results)} documents")
 
-        with container:
-            for doc in results:
-                col1, col2 = st.columns([1,3])
-                # 1+3
-                # 1/4 -> 25%
-                # 3/4 -> 75%
 
-                with col1:
-                    if doc.thumbnail_path:
-                        st.image(doc.thumbnail_path, width=120)
+            container = st.container(height=500)
 
-                with col2:
-                    st.write(f"{doc.name}")
-                    st.write(f"Tags: {doc.tags}")
-                    st.write(f"Description: {doc.description}")
-                    st.write(f"Lecture Date: {doc.lecture_date}")
+            with container:
+                for doc in results:
+                    col1, col2 = st.columns([1,3])
+                    # 1+3
+                    # 1/4 -> 25%
 
-                    if st.button("Open", key=f"open_{doc.id}"):
-                        st.session_state.selected_doc = doc
-                        st.session_state.current_page = 0
-                        st.session_state.reader_mode = True
-                        st.rerun()
+
+                    # 3/4 -> 75%
+
+                    with col1:
+                        if doc.thumbnail_path:
+
+
+                            st.image(doc.thumbnail_path, width=120)
+
+                    with col2:
+                        st.write(f"{doc.name}")
+                        st.write(f"Tags: {doc.tags}")
+                        st.write(f"Description: {doc.description}")
+
+
+                        st.write(f"Lecture Date: {doc.lecture_date}")
+
+                        if st.button("Open", key=f"open_{doc.id}"):
+                            st.session_state.selected_doc = doc
+                            st.session_state.current_page = 0
+                            st.session_state.reader_mode = True
+
+
+                            st.rerun()
     else:
         st.info("No results found. Please upload a document or adjust your search criteria.")
 
@@ -167,18 +194,50 @@ with tabs[1]:
         divider = st.divider()
         # 20260328121602_25_03_2026_notes.pdf
         folder_name = os.path.basename(doc.path).replace(".pdf", "")
-        image_dir = f"storage/pdfs/{folder_name}"
+        image_dir = os.path.join(
+            BASE_DIR,
+            "storage",
+            "pdfs",
+            folder_name
+
+
+        )
 
         st.write("Image dir:", image_dir)
         st.write("Files:", os.listdir(image_dir) if os.path.exists(image_dir) else "NOT FOUND")
 
         
         if not os.path.exists(image_dir):
-            
-            st.error("Images not found. PDF conversion failed.")
-            
+                    st.error("Images not found. PDF conversion failed.")
+
+
         else:
-            images = sorted(os.listdir(image_dir))
+                    images = sorted(
+                        [
+                            f for f in os.listdir(image_dir)
+                            if f.lower().endswith((".png", ".jpg", ".jpeg"))
+                        ]
+                    )
+
+        if not images:
+            st.error("No PDF page images found.")
+
+        elif len(images) != doc.total_pages:
+            st.error("PDF page images are incomplete.")
+
+
+        else:
+            current_page = st.session_state.current_page
+
+            current_page = max(
+                0,
+                min(current_page, len(images) - 1)
+            )
+
+            img_path = os.path.join(image_dir, images[current_page])
+
+
+            st.image(img_path, width="stretch")
 
         total_pages = doc.total_pages
         current_page = st.session_state.current_page
