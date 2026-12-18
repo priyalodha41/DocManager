@@ -24,7 +24,7 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 ADMIN_PASSWORD=os.getenv("ADMIN_PASSWORD")
 
 
-from db.database import DB_PATH
+from db.database import init_db,DB_PATH
 from core.services import DocumentService
 from core.analytics import AnalyticsService
 
