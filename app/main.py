@@ -17,7 +17,6 @@ ADMIN_PASSWORD=os.getenv("ADMIN_PASSWORD")
 
 
 from db.database import init_db
-
 from core.services import DocumentService
 from core.analytics import AnalyticsService
 
