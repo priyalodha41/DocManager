@@ -3,64 +3,140 @@ import sqlite3
 import os
 import tempfile
 
-# Use a writable temporary directory
-DATA_DIR = os.path.join(tempfile.gettempdir(), "docmanager_data")
 
-# Create the directory if it does not exist
-os.makedirs(DATA_DIR, exist_ok=True)
+# ==================================================
+# DATABASE CONFIGURATION
+# ==================================================
 
-# Database location
-DB_PATH = os.path.join(DATA_DIR, "documents.db")
+DATA_DIR = os.path.join(
+    tempfile.gettempdir(),
+    "docmanager_data"
+)
 
+DB_PATH = os.path.join(
+    DATA_DIR,
+    "documents.db"
+)
+
+
+# ==================================================
+# DATABASE CONNECTION
+# ==================================================
 
 def get_connection():
-    """Create and return a database connection."""
-    os.makedirs(DATA_DIR, exist_ok=True)
 
-    conn = sqlite3.connect(DB_PATH)
-    return conn
+    try:
 
+        os.makedirs(DATA_DIR, exist_ok=True)
+
+        conn = sqlite3.connect(
+            DB_PATH,
+            timeout=30,
+            check_same_thread=False
+        )
+
+        conn.execute("PRAGMA foreign_keys = ON")
+
+        return conn
+
+    except sqlite3.Error as e:
+
+        raise RuntimeError(
+            f"Database connection failed: {e}"
+        ) from e
+
+
+# ==================================================
+# DATABASE INITIALIZATION
+# ==================================================
 
 def init_db():
-    """Initialize the database and create required tables."""
+
     conn = get_connection()
 
     try:
+
         cursor = conn.cursor()
 
-        # Create documents table
+        # --------------------------------------------------
+        # DOCUMENTS TABLE
+        # --------------------------------------------------
+
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS documents (
+
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                filename TEXT NOT NULL,
+
+                name TEXT NOT NULL,
+
                 path TEXT NOT NULL,
+
+                thumbnail_path TEXT,
+
                 tags TEXT,
+
                 description TEXT,
+
+                upload_date TEXT,
+
                 lecture_date TEXT,
-                upload_date TEXT
+
+                total_pages INTEGER
+
             )
         """)
 
-        # Create app visits table
+
+        # --------------------------------------------------
+        # APP VISITS TABLE
+        # --------------------------------------------------
+
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS app_visits (
+
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                visit_date TEXT
+
+                event_type TEXT,
+
+                timestamp TEXT
+
             )
         """)
 
-        # Create page visits table
+
+        # --------------------------------------------------
+        # PAGE VISITS TABLE
+        # --------------------------------------------------
+
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS page_visits (
+
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+
                 document_id INTEGER,
+
                 page_number INTEGER,
-                visit_date TEXT,
-                FOREIGN KEY (document_id) REFERENCES documents(id)
+
+                timestamp TEXT,
+
+                FOREIGN KEY (document_id)
+                REFERENCES documents(id)
+
             )
         """)
 
         conn.commit()
 
+        print("Database initialized successfully!")
+
+    except sqlite3.Error as e:
+
+        conn.rollback()
+
+        raise RuntimeError(
+            f"Database initialization failed: {e}"
+        ) from e
+
     finally:
+
         conn.close()
