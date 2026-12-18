@@ -1,14 +1,12 @@
 
 import sqlite3
 import os
+import tempfile
 
-# Get the project's root directory
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Use a writable temporary directory
+DATA_DIR = os.path.join(tempfile.gettempdir(), "docmanager_data")
 
-# Create an absolute path for the data directory
-DATA_DIR = os.path.join(BASE_DIR, "data")
-
-# Automatically create the directory if it doesn't exist
+# Create the directory if it does not exist
 os.makedirs(DATA_DIR, exist_ok=True)
 
 # Database location
@@ -16,14 +14,53 @@ DB_PATH = os.path.join(DATA_DIR, "documents.db")
 
 
 def get_connection():
-    return sqlite3.connect(DB_PATH)
+    """Create and return a database connection."""
+    os.makedirs(DATA_DIR, exist_ok=True)
+
+    conn = sqlite3.connect(DB_PATH)
+    return conn
 
 
 def init_db():
+    """Initialize the database and create required tables."""
     conn = get_connection()
-    cursor = conn.cursor()
 
-    # Keep your existing CREATE TABLE IF NOT EXISTS statements here
+    try:
+        cursor = conn.cursor()
 
-    conn.commit()
-    conn.close()
+        # Create documents table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS documents (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                filename TEXT NOT NULL,
+                path TEXT NOT NULL,
+                tags TEXT,
+                description TEXT,
+                lecture_date TEXT,
+                upload_date TEXT
+            )
+        """)
+
+        # Create app visits table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS app_visits (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                visit_date TEXT
+            )
+        """)
+
+        # Create page visits table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS page_visits (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                document_id INTEGER,
+                page_number INTEGER,
+                visit_date TEXT,
+                FOREIGN KEY (document_id) REFERENCES documents(id)
+            )
+        """)
+
+        conn.commit()
+
+    finally:
+        conn.close()

@@ -24,7 +24,7 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 ADMIN_PASSWORD=os.getenv("ADMIN_PASSWORD")
 
 
-from db.database import init_db
+from db.database import DB_PATH
 from core.services import DocumentService
 from core.analytics import AnalyticsService
 
@@ -75,8 +75,8 @@ if st.session_state.show_reset :
 
 
             db_file_dir = os.path.join(BASE_DIR, "data", "documents.db")
-            if os.path.exists(db_file_dir):
-                os.remove(db_file_dir)
+            if os.path.exists(DB_PATH):
+                os.remove(DB_PATH)
 
             # Delete storage
             pdf_dir = os.path.join(BASE_DIR, "storage", "pdfs")
