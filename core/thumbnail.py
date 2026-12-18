@@ -1,7 +1,11 @@
+
 import os
 import pymupdf
 
-THUMBNAIL_DIR = os.path.join("storage", "thumbnails")
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+THUMBNAIL_DIR = os.path.join(BASE_DIR, "storage", "thumbnails")
+
 
 class ThumbnailGenerator:
 
@@ -9,22 +13,28 @@ class ThumbnailGenerator:
         self.total_page = 0
 
     def generate_thumbnail(self, pdf_path):
+
+        os.makedirs(THUMBNAIL_DIR, exist_ok=True)
+
         doc = pymupdf.open(pdf_path)
 
-        self.total_page = len(doc)
+        try:
+            self.total_page = len(doc)
 
-        page = doc.load_page(0)
-        # low resolution
-        pix = page.get_pixmap()
+            if self.total_page == 0:
+                raise ValueError("The uploaded PDF contains no pages.")
 
-        base_name = os.path.basename(pdf_path).replace(".pdf", ".png")
-        # c://hello/user/a/a.pdf
-        # a.pdf
-        # a.png
-        thumb_path = os.path.join(THUMBNAIL_DIR, base_name)
+            page = doc.load_page(0)
 
-        pix.save(thumb_path)
+            pix = page.get_pixmap()
 
-        doc.close()
+            base_name = os.path.splitext(os.path.basename(pdf_path))[0] + ".png"
 
-        return thumb_path
+            thumb_path = os.path.join(THUMBNAIL_DIR, base_name)
+
+            pix.save(thumb_path)
+
+            return thumb_path
+
+        finally:
+            doc.close()

@@ -1,33 +1,42 @@
-import pymupdf
+
 import os
+import pymupdf
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+PDF_STORAGE = os.path.join(BASE_DIR, "storage", "pdfs")
+
 
 class PDFReader:
 
-     def convert_pdf_to_images(self, pdf_path):
-      
+    def convert_pdf_to_images(self, pdf_path):
+
+        folder_name = os.path.splitext(os.path.basename(pdf_path))[0]
+
+        output_dir = os.path.join(PDF_STORAGE, folder_name)
+
+        os.makedirs(output_dir, exist_ok=True)
+
         doc = pymupdf.open(pdf_path)
-
-        # c://hello/user/a/a.pdf
-        folder_name = os.path.basename(pdf_path).replace(".pdf", "")
-        # folder_name = os.path.basename(pdf_path).split(".")[0]
-        output_dir = os.path.join("storage", "pdfs", folder_name)
-
-        if not os.path.exists(output_dir):
-            os.makedirs(output_dir)
 
         image_paths = []
 
-        for i in range(len(doc)):
-            page = doc.load_page(i)
-            matrix = pymupdf.Matrix(2,2)
-            pix = page.get_pixmap(matrix=matrix)
+        try:
+            for i in range(len(doc)):
 
-            img_path = os.path.join(output_dir, f"page_{i}.png")
+                page = doc.load_page(i)
 
-            pix.save(img_path)
+                matrix = pymupdf.Matrix(2, 2)
 
-            image_paths.append(img_path)
+                pix = page.get_pixmap(matrix=matrix)
 
-        doc.close()
+                img_path = os.path.join(output_dir, f"page_{i}.png")
 
-        return image_paths
+                pix.save(img_path)
+
+                image_paths.append(img_path)
+
+            return image_paths
+
+        finally:
+            doc.close()
