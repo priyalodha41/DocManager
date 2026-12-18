@@ -26,6 +26,45 @@ DB_PATH = os.path.join(
 def get_connection():
 
     try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+
+        print("========== DATABASE DIAGNOSTICS ==========")
+        print("DATA_DIR:", repr(DATA_DIR))
+        print("DB_PATH:", repr(DB_PATH))
+        print("Directory exists:", os.path.isdir(DATA_DIR))
+        print("Directory writable:", os.access(DATA_DIR, os.W_OK))
+
+        test_file = os.path.join(DATA_DIR, "test.txt")
+
+        with open(test_file, "w") as f:
+            f.write("Database directory test successful")
+
+        print("File write test: SUCCESS")
+
+        conn = sqlite3.connect(
+            DB_PATH,
+            timeout=30,
+            check_same_thread=False
+        )
+
+        conn.execute("PRAGMA foreign_keys = ON")
+
+        print("SQLite connection: SUCCESS")
+        print("==========================================")
+
+        return conn
+
+    except Exception as e:
+
+        print("========== DATABASE ERROR ==========")
+        print("Error type:", type(e).__name__)
+        print("Error details:", repr(e))
+        print("Database path:", repr(DB_PATH))
+        print("====================================")
+
+        raise
+
+    try:
 
         os.makedirs(DATA_DIR, exist_ok=True)
         print("DATA_DIR:", DATA_DIR)
